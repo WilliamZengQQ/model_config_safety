@@ -112,6 +112,7 @@ Copy-Item .env.example .env
 ```env
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=llama3.1
+OLLAMA_TIMEOUT_SECONDS=180
 ```
 
 可以依需求修改 `.env`：
@@ -119,12 +120,14 @@ OLLAMA_MODEL=llama3.1
 ```env
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=llama3.1
+OLLAMA_TIMEOUT_SECONDS=180
 ```
 
 如果沒有建立 `.env`，程式仍會使用 `src/config.py` 中的 fallback 預設值：
 
 - `OLLAMA_BASE_URL=http://localhost:11434`
 - `OLLAMA_MODEL=llama3.1`
+- `OLLAMA_TIMEOUT_SECONDS=180`
 
 ## Ollama 準備
 
@@ -150,6 +153,18 @@ ollama pull qwen2.5
 
 ```bash
 poetry run python main.py
+```
+
+也可以使用啟動指令檔：
+
+```bash
+./start.sh
+```
+
+如果沒有執行權限，先執行：
+
+```bash
+chmod +x start.sh
 ```
 
 程式會依序執行：
@@ -215,7 +230,13 @@ Ollama 回傳資料格式異常。
 
 ### Timeout
 
-每個 HTTP request 都設定 `timeout=30`。如果模型回應逾時，請確認模型是否仍在載入，或電腦資源是否不足。
+每個 HTTP request 都會設定 timeout，預設為 `180` 秒。若模型回應逾時，可以在 `.env` 調高：
+
+```env
+OLLAMA_TIMEOUT_SECONDS=300
+```
+
+如果模型第一次載入較慢，建議先執行 `ollama run llama3.1` 暖機一次，再重新執行專案。
 
 ## 測試與品質檢查
 

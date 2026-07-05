@@ -24,6 +24,20 @@ def test_generate_response_returns_model_output(monkeypatch) -> None:
     assert generate_response("prompt") == "分析結果"
 
 
+def test_generate_response_uses_configured_timeout(monkeypatch) -> None:
+    captured_timeout = None
+
+    def fake_post(*args, **kwargs):
+        nonlocal captured_timeout
+        captured_timeout = kwargs["timeout"]
+        return FakeResponse(200, data={"response": "分析結果"})
+
+    monkeypatch.setattr(requests, "post", fake_post)
+
+    assert generate_response("prompt", timeout_seconds=300) == "分析結果"
+    assert captured_timeout == 300
+
+
 def test_generate_response_handles_connection_error(monkeypatch) -> None:
     def fake_post(*args, **kwargs):
         raise requests.exceptions.ConnectionError

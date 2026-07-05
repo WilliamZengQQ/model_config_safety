@@ -1,9 +1,6 @@
 import requests
 
-from src.config import OLLAMA_BASE_URL, OLLAMA_MODEL
-
-
-OLLAMA_TIMEOUT_SECONDS = 30
+from src.config import OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_TIMEOUT_SECONDS
 
 
 def _build_generate_url(base_url: str) -> str:
@@ -47,6 +44,7 @@ def generate_response(
     prompt: str,
     base_url: str = OLLAMA_BASE_URL,
     model: str = OLLAMA_MODEL,
+    timeout_seconds: int = OLLAMA_TIMEOUT_SECONDS,
 ) -> str:
     payload = {
         "model": model,
@@ -58,7 +56,7 @@ def generate_response(
         response = requests.post(
             _build_generate_url(base_url),
             json=payload,
-            timeout=OLLAMA_TIMEOUT_SECONDS,
+            timeout=timeout_seconds,
         )
     except requests.exceptions.Timeout:
         return _timeout_message()
